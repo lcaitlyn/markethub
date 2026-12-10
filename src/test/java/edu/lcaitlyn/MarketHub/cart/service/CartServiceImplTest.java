@@ -100,7 +100,7 @@ class CartServiceImplTest {
     @Test
     void getCart_shouldReturnCartWithItems() {
         when(cartRepository.findByUserId(USER_ID)).thenReturn(Optional.of(cart));
-        when(cartItemRepository.findAllByCart(cart)).thenReturn(List.of(cartItem));
+        when(cartItemRepository.findAllByCartOrderByIdAsc(cart)).thenReturn(List.of(cartItem));
 
         CartResponseDto result = cartService.getCart(userDetails);
 
@@ -116,7 +116,7 @@ class CartServiceImplTest {
         when(cartRepository.findByUserId(USER_ID)).thenReturn(Optional.empty());
         when(userRepository.getReferenceById(USER_ID)).thenReturn(user);
         when(cartRepository.save(any(Cart.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(cartItemRepository.findAllByCart(any(Cart.class))).thenReturn(List.of());
+        when(cartItemRepository.findAllByCartOrderByIdAsc(any(Cart.class))).thenReturn(List.of());
 
         CartResponseDto result = cartService.getCart(userDetails);
 

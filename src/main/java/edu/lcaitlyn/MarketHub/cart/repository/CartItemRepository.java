@@ -14,7 +14,7 @@ import java.util.Optional;
 @Repository
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 // todo сделать лимит на корзину?
-    List<CartItem> findAllByCart(Cart cart);
+    List<CartItem> findAllByCartOrderByIdAsc(Cart cart);
 
 //    todo разобрать именно этот JOIN FETCH.
     @Query("SELECT ci FROM CartItem ci JOIN FETCH ci.product p JOIN FETCH p.seller WHERE ci.cart = :cart")

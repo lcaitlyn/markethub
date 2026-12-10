@@ -46,7 +46,7 @@ public class CartServiceImpl implements CartService {
 
         Cart cart = getOrCreateCart(userId);
 
-        List<CartItem> cartItems = cartItemRepository.findAllByCart(cart);
+        List<CartItem> cartItems = cartItemRepository.findAllByCartOrderByIdAsc(cart);
 
         return cartMapper.toDto(cart, cartItems);
     }
