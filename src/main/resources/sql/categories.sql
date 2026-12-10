@@ -1,0 +1,6 @@
+insert into categories values (1, 'Phones', null)
+insert into categories values (2, 'Electronics', null)
+insert into categories values (3, 'Clothing', null)
+insert into categories values (4, 'Home', null)
+insert into categories values (5, 'Books', null)
+insert into categories values (0, 'Other', null)

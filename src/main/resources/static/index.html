@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketHub</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="logo" onclick="switchTab('catalog')">MarketHub</div>
+    <nav id="nav" class="nav hidden">
+        <button class="nav-btn" data-tab="catalog" onclick="switchTab('catalog')">Каталог</button>
+        <button class="nav-btn" data-tab="cart" onclick="switchTab('cart')">Корзина <span id="cart-badge" class="badge hidden"></span></button>
+        <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">Мои заказы</button>
+        <button class="nav-btn" data-tab="seller" onclick="switchTab('seller')">Магазин</button>
+    </nav>
+    <div id="user-block" class="user-block hidden">
+        <span id="user-name"></span>
+        <button class="btn btn-small" onclick="logout()">Выйти</button>
+    </div>
+</header>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- Экран авторизации -->
+<main id="auth-screen" class="auth-screen hidden">
+    <div class="card auth-card">
+        <h2>Вход</h2>
+        <input id="login-email" type="email" placeholder="Email">
+        <input id="login-password" type="password" placeholder="Пароль">
+        <button class="btn btn-primary" onclick="login()">Войти</button>
+        <p class="muted">Нет аккаунта? <a href="#" onclick="showRegister(); return false;">Регистрация</a></p>
+    </div>
+    <div id="register-card" class="card auth-card hidden">
+        <h2>Регистрация</h2>
+        <input id="reg-name" type="text" placeholder="Имя">
+        <input id="reg-email" type="email" placeholder="Email">
+        <input id="reg-password" type="password" placeholder="Пароль (мин. 8 символов)">
+        <button class="btn btn-primary" onclick="register()">Зарегистрироваться</button>
+    </div>
+</main>
+
+<!-- Каталог -->
+<main id="tab-catalog" class="container hidden">
+    <h2>Каталог</h2>
+    <div id="catalog-grid" class="grid"></div>
+    <div class="pagination">
+        <button class="btn" onclick="loadCatalog(state.page - 1)">← Назад</button>
+        <span id="page-info" class="muted"></span>
+        <button class="btn" onclick="loadCatalog(state.page + 1)">Вперёд →</button>
+    </div>
+</main>
+
+<!-- Корзина -->
+<main id="tab-cart" class="container hidden">
+    <h2>Корзина</h2>
+    <div id="cart-content"></div>
+
+    <div id="checkout-panel" class="card hidden">
+        <h3>Оформление заказа</h3>
+        <p class="muted">Idempotency-Key этой попытки: <code id="idem-key"></code><br>
+        Обнови страницу и оформи заново — получишь тот же checkout (replay).</p>
+        <label>Адрес доставки</label>
+        <select id="address-select"></select>
+        <details>
+            <summary>Новый адрес</summary>
+            <input id="addr-country" placeholder="Страна">
+            <input id="addr-city" placeholder="Город">
+            <input id="addr-street" placeholder="Улица, дом">
+            <input id="addr-zip" placeholder="Индекс">
+            <button class="btn" onclick="createAddress()">Добавить адрес</button>
+        </details>
+        <button id="confirm-checkout-btn" class="btn btn-primary" onclick="confirmCheckout()">Подтвердить заказ</button>
+    </div>
+</main>
+
+<!-- Мои заказы -->
+<main id="tab-orders" class="container hidden">
+    <h2>Мои заказы <button class="btn btn-small" onclick="loadCheckouts()">Обновить</button></h2>
+    <p class="muted">PENDING_PAYMENT живёт 15 минут — дальше свипер переведёт в EXPIRED и вернёт сток.
+       Открой две вкладки и жми «Оплатить» в одной и «Отменить» в другой — посмотри, кто выиграет гонку.</p>
+    <div id="orders-list"></div>
+</main>
+
+<!-- Магазин (продавец) -->
+<main id="tab-seller" class="container hidden">
+
+    <div id="seller-register" class="card auth-card hidden">
+        <h2>Стать продавцом</h2>
+        <p class="muted">Создай магазин — и сможешь выставлять товары и получать заказы.</p>
+        <input id="shop-name" type="text" placeholder="Название магазина (2–30 символов)">
+        <input id="shop-description" type="text" placeholder="Описание (необязательно)">
+        <button class="btn btn-primary" onclick="becomeSeller()">Создать магазин</button>
+    </div>
+
+    <div id="seller-cabinet" class="hidden">
+        <h2>Мой магазин: <span id="seller-shop-name"></span>
+            <button class="btn btn-small" onclick="toggleProfileEdit()">Редактировать</button>
+        </h2>
+        <p id="seller-shop-description" class="muted"></p>
+
+        <div id="profile-edit" class="card hidden">
+            <input id="edit-shop-name" type="text" placeholder="Название магазина">
+            <input id="edit-shop-description" type="text" placeholder="Описание">
+            <button class="btn btn-primary" onclick="saveProfile()">Сохранить</button>
+        </div>
+
+        <h3>Мои товары</h3>
+        <div id="seller-products"></div>
+
+        <div class="card" id="product-form-card">
+            <h3 id="product-form-title">Новый товар</h3>
+            <input id="prod-name" placeholder="Название (2–60 символов)">
+            <input id="prod-sku" placeholder="SKU">
+            <input id="prod-description" placeholder="Описание">
+            <input id="prod-price" type="number" step="0.01" min="0" placeholder="Цена">
+            <input id="prod-stock" type="number" min="0" placeholder="Остаток на складе (абсолютное значение)">
+            <select id="prod-category"></select>
+            <select id="prod-status">
+                <option value="ACTIVE">ACTIVE — в продаже</option>
+                <option value="DRAFT">DRAFT — черновик</option>
+                <option value="ARCHIVED">ARCHIVED — в архиве</option>
+            </select>
+            <div class="order-actions">
+                <button class="btn btn-primary" onclick="saveProduct()">Сохранить товар</button>
+                <button class="btn hidden" id="prod-cancel-edit" onclick="resetProductForm()">Отмена</button>
+            </div>
+        </div>
+
+        <h3>Заказы покупателей</h3>
+        <p class="muted">Статусы: PAID → PROCESSING → SHIPPED → DELIVERED.</p>
+        <div id="seller-orders"></div>
+    </div>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
