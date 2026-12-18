@@ -62,7 +62,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<?> profile(
-            // todo исправить NPE. Типо если не залогинен и как-то чел попал сюда, то тут будет NPE
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
 

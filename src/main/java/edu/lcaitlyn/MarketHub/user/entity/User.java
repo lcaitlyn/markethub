@@ -37,8 +37,6 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id")
     )
 
-//    TODO хз как будто не нужен ?
-//    нужно сделать чтобы при создании селлера давал эту роль. Только нахуя она нужна?
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
     private Set<UserRole> roles = new HashSet<>();
@@ -48,6 +46,4 @@ public class User {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
-
-//    todo добавить мб еще Cart сюда чтобы не подгружать каждый раз?
 }

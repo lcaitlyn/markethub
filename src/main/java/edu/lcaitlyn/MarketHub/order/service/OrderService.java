@@ -5,6 +5,7 @@ import edu.lcaitlyn.MarketHub.checkout.entity.Checkout;
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
 import edu.lcaitlyn.MarketHub.enums.OrderStatus;
 import edu.lcaitlyn.MarketHub.order.dto.OrderResponse;
+import edu.lcaitlyn.MarketHub.order.entity.Order;
 import edu.lcaitlyn.MarketHub.seller.entity.Seller;
 import edu.lcaitlyn.MarketHub.user.entity.User;
 import org.springframework.data.domain.Page;
@@ -20,6 +21,7 @@ public interface OrderService {
     List<OrderResponse> createOrders(Checkout checkout, Map<Seller, List<CartItem>> itemsBySeller);
     Page<OrderResponse> getOrders(Pageable pageable, CustomUserDetails userDetails);
     List<OrderResponse> getOrders(Checkout checkout);
+    List<OrderResponse> getOrdersByCheckouts(List<Checkout> checkouts);
     OrderResponse getOrder(Long orderId, CustomUserDetails userDetails);
     OrderResponse updateOrder(Long orderId, OrderStatus orderStatus, CustomUserDetails userDetails);
 }

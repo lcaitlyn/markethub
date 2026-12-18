@@ -103,6 +103,7 @@ public class ProductServiceImpl implements ProductService {
         product.setName(dto.name());
         product.setSku(dto.sku());
         product.setDescription(dto.description());
+        product.setStockQuantity(dto.stockQuantity());
         product.setPrice(dto.price());
         product.setStatus(dto.status());
         LocalDateTime localDateTime = LocalDateTime.now();

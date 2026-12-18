@@ -32,6 +32,7 @@ public class OrderMapper {
     public OrderResponse toDto(Order order, Long sellerId, List<OrderItem> orderItems) {
         return new OrderResponse(
                 order.getId(),
+                order.getCheckout().getId(),
 //                    todo сделать sellerShortResponseDto
                 sellerId,
                 toDtoList(orderItems),

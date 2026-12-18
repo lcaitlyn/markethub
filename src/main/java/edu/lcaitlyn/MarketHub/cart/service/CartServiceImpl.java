@@ -7,6 +7,7 @@ import edu.lcaitlyn.MarketHub.cart.dto.UpdateCartItemDto;
 import edu.lcaitlyn.MarketHub.cart.entity.Cart;
 import edu.lcaitlyn.MarketHub.cart.entity.CartItem;
 import edu.lcaitlyn.MarketHub.cart.exception.CartItemNotFoundException;
+import edu.lcaitlyn.MarketHub.cart.exception.CartLimitExceededException;
 import edu.lcaitlyn.MarketHub.cart.repository.CartItemRepository;
 import edu.lcaitlyn.MarketHub.cart.repository.CartRepository;
 import edu.lcaitlyn.MarketHub.cart.utils.CartMapper;
@@ -28,6 +29,8 @@ import java.util.Optional;
 @Service
 @AllArgsConstructor
 public class CartServiceImpl implements CartService {
+
+    private final int MAX_CART_ITEMS = 100;
 
     private final CartRepository cartRepository;
 
@@ -93,6 +96,12 @@ public class CartServiceImpl implements CartService {
         validateStock(product, request.quantity());
 
         Cart cart = getOrCreateCart(userId);
+
+        long cartSize = cartItemRepository.countByCart(cart);
+
+        if (cartSize >= MAX_CART_ITEMS) {
+            throw new CartLimitExceededException();
+        }
 
         CartItem cartItem = getOrCreateCartItem(product, cart, request);
 

@@ -13,11 +13,18 @@ import java.util.Optional;
 
 @Repository
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
-// todo сделать лимит на корзину?
+    @Query(" SELECT ci " +
+            "FROM CartItem ci " +
+            "JOIN FETCH ci.product " +
+            "WHERE ci.cart = :cart " +
+            "ORDER BY ci.id ASC")
     List<CartItem> findAllByCartOrderByIdAsc(Cart cart);
 
-//    todo разобрать именно этот JOIN FETCH.
-    @Query("SELECT ci FROM CartItem ci JOIN FETCH ci.product p JOIN FETCH p.seller WHERE ci.cart = :cart")
+    @Query(" SELECT ci " +
+            "FROM CartItem ci " +
+            "JOIN FETCH ci.product p " +
+            "JOIN FETCH p.seller " +
+            "WHERE ci.cart = :cart")
     List<CartItem> findAllByCartWithProducts(@Param("cart") Cart cart);
 
     Optional<CartItem> findByProductAndCart(Product product, Cart cart);
@@ -25,4 +32,6 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     void deleteCartItemByIdAndCart_Id(Long id, Long cartId);
 
     void deleteAllByCart(Cart cart);
+
+    long countByCart(Cart cart);
 }

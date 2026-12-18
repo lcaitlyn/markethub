@@ -4,7 +4,6 @@ import edu.lcaitlyn.MarketHub.cart.entity.CartItem;
 import edu.lcaitlyn.MarketHub.checkout.entity.Checkout;
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
 import edu.lcaitlyn.MarketHub.enums.OrderStatus;
-import edu.lcaitlyn.MarketHub.order.dto.OrderItemResponse;
 import edu.lcaitlyn.MarketHub.order.dto.OrderResponse;
 import edu.lcaitlyn.MarketHub.order.entity.Order;
 import edu.lcaitlyn.MarketHub.order.entity.OrderItem;
@@ -15,7 +14,6 @@ import edu.lcaitlyn.MarketHub.order.utils.OrderMapper;
 import edu.lcaitlyn.MarketHub.seller.entity.Seller;
 import edu.lcaitlyn.MarketHub.seller.exceptions.UserIsNotSellerException;
 import edu.lcaitlyn.MarketHub.seller.repository.SellerRepository;
-import edu.lcaitlyn.MarketHub.user.entity.User;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,8 +22,10 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -63,34 +63,53 @@ public class OrderServiceImpl implements OrderService {
         return orderMapper.toDto(order, seller.getId(), orderItems);
     }
 
-    //     todo проверить везде на @Transactional. Вообще на GET наверное нет смысла @Transactional вешать
-    @Transactional
     @Override
     public Page<OrderResponse> getOrders(Pageable pageable, CustomUserDetails userDetails) {
         Seller seller = sellerRepository
                 .findByUserEmail(userDetails.getUsername())
                 .orElseThrow(UserIsNotSellerException::new);
 
-        return orderRepository
-                .findAllBySeller(seller, pageable)
-                .map(order -> {
-                    List<OrderItem> orderItems = orderItemRepository.findAllByOrder(order);
-                    return orderMapper.toDto(order, seller.getId(), orderItems);
-                });
+        Page<Order> page = orderRepository.findAllBySeller(seller, pageable);
+        List<Order> orders = page.getContent();
+
+        if (orders.isEmpty()) {
+            return page.map(order -> orderMapper.toDto(order, seller.getId(), List.of()));
+        }
+
+        List<OrderItem> allOrderItems = orderItemRepository.findAllByOrderIn(orders);
+
+        Map<Long, List<OrderItem>> itemsByOrderId = allOrderItems.stream()
+                .collect(Collectors.groupingBy(orderItem -> orderItem.getOrder().getId()));
+
+        return page.map(order -> {
+            List<OrderItem> items = itemsByOrderId.getOrDefault(order.getId(), List.of());
+            return orderMapper.toDto(order, seller.getId(), items);
+        });
+    }
+
+    @Override
+    public List<OrderResponse> getOrders(Checkout checkout) {
+        return getOrdersByCheckouts(List.of(checkout));
     }
 
     @Transactional
     @Override
-    public List<OrderResponse> getOrders(Checkout checkout) {
-        return orderRepository
-                .findAllByCheckout(checkout).stream()
-                .map(order -> {
-                    List<OrderItem> orderItems = orderItemRepository.findAllByOrder(order);
-                    return orderMapper.toDto(order, order.getSeller().getId(), orderItems);
-                }).toList();
+    public List<OrderResponse> getOrdersByCheckouts(List<Checkout> checkouts) {
+        List<Order> allByCheckoutIn = orderRepository.findAllByCheckoutIn(checkouts);
+
+        if (allByCheckoutIn.isEmpty()) return List.of();
+
+        List<OrderItem> allOrderItems = orderItemRepository.findAllByOrderIn(allByCheckoutIn);
+
+        Map<Long, List<OrderItem>> itemsByOrderId = allOrderItems.stream()
+                .collect(Collectors.groupingBy(orderItem -> orderItem.getOrder().getId()));
+
+        return allByCheckoutIn.stream().map(order -> {
+            List<OrderItem> items = itemsByOrderId.getOrDefault(order.getId(), List.of());
+            return orderMapper.toDto(order, order.getSeller().getId(), items);
+        }).toList();
     }
 
-    @Transactional
     @Override
     public OrderResponse getOrder(Long orderId, CustomUserDetails userDetails) {
         Seller seller = sellerRepository
@@ -107,7 +126,6 @@ public class OrderServiceImpl implements OrderService {
         return orderMapper.toDto(order, seller.getId(), orderItems);
     }
 
-//    todo нельзя обновить если статус PAID
     @Transactional
     @Override
     public OrderResponse updateOrder(Long orderId, OrderStatus orderStatus, CustomUserDetails userDetails) {
@@ -118,6 +136,11 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository
                 .findByIdAndSeller(orderId, seller)
                 .orElseThrow(() -> new OrderNotFound(orderId));
+
+        if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalArgumentException("You can't update CANCELLED orders");
+        }
+
         order.setOrderStatus(orderStatus);
         order.setUpdatedAt(LocalDateTime.now());
         orderRepository.save(order);

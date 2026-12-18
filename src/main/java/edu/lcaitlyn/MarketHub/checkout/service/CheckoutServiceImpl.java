@@ -86,9 +86,17 @@ public class CheckoutServiceImpl implements CheckoutService {
                 .findById(userDetails.getId())
                 .orElseThrow(UserNotFoundException::new);
 
-        return checkoutRepository.findAllByUserOrderByCreatedAtDesc(user).stream()
-                .map(checkout -> checkoutMapper.toDto(checkout, orderService.getOrders(checkout)))
-                .toList();
+        List<Checkout> checkouts = checkoutRepository.findAllByUserOrderByCreatedAtDesc(user);
+
+        List<OrderResponse> ordersByCheckouts = orderService.getOrdersByCheckouts(checkouts);
+
+        Map<Long, List<OrderResponse>> orderResponsesById = ordersByCheckouts.stream()
+                .collect(Collectors.groupingBy(OrderResponse::checkoutId));
+
+        return checkouts.stream().map(checkout -> {
+            List<OrderResponse> orderResponses = orderResponsesById.getOrDefault(checkout.getId(), List.of());
+            return checkoutMapper.toDto(checkout, orderResponses);
+        }).toList();
     }
 
     @Override

@@ -9,5 +9,6 @@ import java.util.List;
 
 @Repository
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
+    List<OrderItem> findAllByOrderIn(List<Order> order);
     List<OrderItem> findAllByOrder(Order order);
 }

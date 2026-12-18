@@ -15,6 +15,11 @@ import java.util.Optional;
 public interface CheckoutRepository extends JpaRepository<Checkout, Long> {
     List<Checkout> findAllByStatusAndExpiresAtBefore(CheckoutStatus status, LocalDateTime expiresAtBefore);
 
+    @Query(" SELECT c " +
+            "FROM Checkout c " +
+            "JOIN FETCH c.address " +
+            "WHERE c.user = :user " +
+            "ORDER BY c.createdAt DESC")
     List<Checkout> findAllByUserOrderByCreatedAtDesc(User user);
 
     @Query( "SELECT c " +

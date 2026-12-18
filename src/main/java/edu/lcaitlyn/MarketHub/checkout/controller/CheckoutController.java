@@ -43,6 +43,7 @@ public class CheckoutController {
                 .body(checkout);
     }
 
+//    todo бля тут ведь не Pageable
     @GetMapping
     public ResponseEntity<?> getCheckouts(
             @AuthenticationPrincipal CustomUserDetails userDetails
