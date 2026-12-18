@@ -1,9 +1,9 @@
 package edu.lcaitlyn.MarketHub.cart.service;
 
 import edu.lcaitlyn.MarketHub.cart.dto.CartItemResponse;
-import edu.lcaitlyn.MarketHub.cart.dto.CartResponseDto;
+import edu.lcaitlyn.MarketHub.cart.dto.CartResponse;
 import edu.lcaitlyn.MarketHub.cart.dto.CreateCartItemRequest;
-import edu.lcaitlyn.MarketHub.cart.dto.UpdateCartItemDto;
+import edu.lcaitlyn.MarketHub.cart.dto.UpdateCartItemRequest;
 import edu.lcaitlyn.MarketHub.cart.entity.Cart;
 import edu.lcaitlyn.MarketHub.cart.entity.CartItem;
 import edu.lcaitlyn.MarketHub.cart.exception.CartItemNotFoundException;
@@ -102,7 +102,7 @@ class CartServiceImplTest {
         when(cartRepository.findByUserId(USER_ID)).thenReturn(Optional.of(cart));
         when(cartItemRepository.findAllByCartOrderByIdAsc(cart)).thenReturn(List.of(cartItem));
 
-        CartResponseDto result = cartService.getCart(userDetails);
+        CartResponse result = cartService.getCart(userDetails);
 
         assertThat(result.id()).isEqualTo(10L);
         assertThat(result.items()).hasSize(1);
@@ -118,7 +118,7 @@ class CartServiceImplTest {
         when(cartRepository.save(any(Cart.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(cartItemRepository.findAllByCartOrderByIdAsc(any(Cart.class))).thenReturn(List.of());
 
-        CartResponseDto result = cartService.getCart(userDetails);
+        CartResponse result = cartService.getCart(userDetails);
 
         ArgumentCaptor<Cart> cartCaptor = ArgumentCaptor.forClass(Cart.class);
         verify(cartRepository).save(cartCaptor.capture());
@@ -211,7 +211,7 @@ class CartServiceImplTest {
 
     @Test
     void updateItemInCart_shouldUpdateQuantity() {
-        UpdateCartItemDto request = new UpdateCartItemDto(5);
+        UpdateCartItemRequest request = new UpdateCartItemRequest(5);
         when(cartRepository.findByUserId(USER_ID)).thenReturn(Optional.of(cart));
         when(cartItemRepository.findById(1000L)).thenReturn(Optional.of(cartItem));
         when(cartItemRepository.save(any(CartItem.class)))
@@ -226,7 +226,7 @@ class CartServiceImplTest {
 
     @Test
     void updateItemInCart_shouldThrow_whenItemNotFound() {
-        UpdateCartItemDto request = new UpdateCartItemDto(5);
+        UpdateCartItemRequest request = new UpdateCartItemRequest(5);
         when(cartRepository.findByUserId(USER_ID)).thenReturn(Optional.of(cart));
         when(cartItemRepository.findById(999L)).thenReturn(Optional.empty());
 

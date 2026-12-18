@@ -2,9 +2,9 @@ package edu.lcaitlyn.MarketHub.user.service;
 
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
 import edu.lcaitlyn.MarketHub.enums.UserRole;
-import edu.lcaitlyn.MarketHub.user.dto.AuthResponseDto;
-import edu.lcaitlyn.MarketHub.user.dto.LoginRequestDto;
-import edu.lcaitlyn.MarketHub.user.dto.RegisterRequestDto;
+import edu.lcaitlyn.MarketHub.user.dto.AuthResponse;
+import edu.lcaitlyn.MarketHub.user.dto.LoginRequest;
+import edu.lcaitlyn.MarketHub.user.dto.RegisterRequest;
 import edu.lcaitlyn.MarketHub.user.entity.User;
 import edu.lcaitlyn.MarketHub.user.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
@@ -36,7 +36,7 @@ public class AuthService {
     private final AuthenticationManager authManager;
 
     @Transactional
-    public AuthResponseDto register(RegisterRequestDto dto) {
+    public AuthResponse register(RegisterRequest dto) {
 
         if (userRepository.existsByEmail(dto.email())) {
             throw new ResponseStatusException(
@@ -53,7 +53,7 @@ public class AuthService {
 
         userRepository.save(user);
 
-        return new AuthResponseDto(
+        return new AuthResponse(
                 user.getId(),
                 user.getEmail(),
                 user.getName()
@@ -61,7 +61,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponseDto login(LoginRequestDto dto, HttpSession session) {
+    public AuthResponse login(LoginRequest dto, HttpSession session) {
         Authentication token;
         try {
             token = authManager.authenticate(
@@ -87,7 +87,7 @@ public class AuthService {
         );
 
         CustomUserDetails userDetails = (CustomUserDetails) token.getPrincipal();
-        return new AuthResponseDto(
+        return new AuthResponse(
                 userDetails.getId(),
                 userDetails.getEmail(),
                 userDetails.getName()

@@ -1,6 +1,6 @@
 package edu.lcaitlyn.MarketHub.user.dto;
 
-public record AuthResponseDto(
+public record AuthResponse(
         Long id,
         String email,
         String name

@@ -1,7 +1,7 @@
 package edu.lcaitlyn.MarketHub.product.service.catalog;
 
 import edu.lcaitlyn.MarketHub.enums.ProductStatus;
-import edu.lcaitlyn.MarketHub.product.dto.ResponseProductDto;
+import edu.lcaitlyn.MarketHub.product.dto.ProductResponse;
 import edu.lcaitlyn.MarketHub.product.entity.Product;
 import edu.lcaitlyn.MarketHub.product.exception.ProductNotFoundException;
 import edu.lcaitlyn.MarketHub.product.repository.ProductRepository;
@@ -20,14 +20,14 @@ public class CatalogServiceImpl implements CatalogService {
     private final ProductMapper productMapper;
 
     @Override
-    public Page<ResponseProductDto> getProducts(Pageable pageable) {
+    public Page<ProductResponse> getProducts(Pageable pageable) {
         return productRepository
                 .findAllByStatus(ProductStatus.ACTIVE, pageable)
                 .map(productMapper::toDto);
     }
 
     @Override
-    public ResponseProductDto getProduct(Long id) {
+    public ProductResponse getProduct(Long id) {
         return productRepository
                 .findByIdAndStatus(id, ProductStatus.ACTIVE)
                 .map(productMapper::toDto)

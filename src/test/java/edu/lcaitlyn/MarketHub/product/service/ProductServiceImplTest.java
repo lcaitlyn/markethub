@@ -4,8 +4,8 @@ import edu.lcaitlyn.MarketHub.category.entity.Category;
 import edu.lcaitlyn.MarketHub.category.exception.CategoryNotFound;
 import edu.lcaitlyn.MarketHub.category.repository.CategoryRepository;
 import edu.lcaitlyn.MarketHub.enums.ProductStatus;
-import edu.lcaitlyn.MarketHub.product.dto.CreateProductDto;
-import edu.lcaitlyn.MarketHub.product.dto.ResponseProductDto;
+import edu.lcaitlyn.MarketHub.product.dto.CreateProductRequest;
+import edu.lcaitlyn.MarketHub.product.dto.ProductResponse;
 import edu.lcaitlyn.MarketHub.product.entity.Product;
 import edu.lcaitlyn.MarketHub.product.exception.ProductNotFoundException;
 import edu.lcaitlyn.MarketHub.product.repository.ProductRepository;
@@ -56,7 +56,7 @@ class ProductServiceImplTest {
     private Seller seller;
     private Category category;
     private Product product;
-    private CreateProductDto dto;
+    private CreateProductRequest dto;
 
     @BeforeEach
     void setUp() {
@@ -84,7 +84,7 @@ class ProductServiceImplTest {
         product.setCreatedAt(past);
         product.setUpdatedAt(past);
 
-        dto = new CreateProductDto(
+        dto = new CreateProductRequest(
                 10L, "Phone", "SKU-1", "Nice phone", 10, new BigDecimal("999.99"), ProductStatus.ACTIVE);
     }
 
@@ -105,7 +105,7 @@ class ProductServiceImplTest {
         when(productRepository.save(any(Product.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        ResponseProductDto result = productService.create(dto, userDetails);
+        ProductResponse result = productService.create(dto, userDetails);
 
         assertThat(result.shopName()).isEqualTo("Test Shop");
         assertThat(result.categoryName()).isEqualTo("Electronics");
@@ -143,7 +143,7 @@ class ProductServiceImplTest {
         stubSellerFound();
         when(productRepository.findAllBySeller(seller)).thenReturn(List.of(product, product));
 
-        List<ResponseProductDto> result = productService.getProducts(userDetails);
+        List<ProductResponse> result = productService.getProducts(userDetails);
 
         assertThat(result).hasSize(2);
         assertThat(result.getFirst().name()).isEqualTo("Phone");
@@ -164,7 +164,7 @@ class ProductServiceImplTest {
         stubSellerFound();
         when(productRepository.findByIdAndSeller(100L, seller)).thenReturn(Optional.of(product));
 
-        ResponseProductDto result = productService.getProduct(100L, userDetails);
+        ProductResponse result = productService.getProduct(100L, userDetails);
 
         assertThat(result.id()).isEqualTo(100L);
         assertThat(result.name()).isEqualTo("Phone");
@@ -188,11 +188,11 @@ class ProductServiceImplTest {
         when(productRepository.save(any(Product.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        CreateProductDto updateDto = new CreateProductDto(
+        CreateProductRequest updateDto = new CreateProductRequest(
                 10L, "New name", "SKU-2", "New description",
                 10, new BigDecimal("49.90"), ProductStatus.ARCHIVED);
 
-        ResponseProductDto result = productService.updateProduct(100L, updateDto, userDetails);
+        ProductResponse result = productService.updateProduct(100L, updateDto, userDetails);
 
         assertThat(result.name()).isEqualTo("New name");
         assertThat(result.sku()).isEqualTo("SKU-2");

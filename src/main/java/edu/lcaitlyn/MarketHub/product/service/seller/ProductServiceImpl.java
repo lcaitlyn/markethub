@@ -3,8 +3,8 @@ package edu.lcaitlyn.MarketHub.product.service.seller;
 import edu.lcaitlyn.MarketHub.category.entity.Category;
 import edu.lcaitlyn.MarketHub.category.exception.CategoryNotFound;
 import edu.lcaitlyn.MarketHub.category.repository.CategoryRepository;
-import edu.lcaitlyn.MarketHub.product.dto.CreateProductDto;
-import edu.lcaitlyn.MarketHub.product.dto.ResponseProductDto;
+import edu.lcaitlyn.MarketHub.product.dto.CreateProductRequest;
+import edu.lcaitlyn.MarketHub.product.dto.ProductResponse;
 import edu.lcaitlyn.MarketHub.product.entity.Product;
 import edu.lcaitlyn.MarketHub.product.exception.ProductNotFoundException;
 import edu.lcaitlyn.MarketHub.product.repository.ProductRepository;
@@ -34,7 +34,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public ResponseProductDto create(CreateProductDto dto, UserDetails userDetails) {
+    public ProductResponse create(CreateProductRequest dto, UserDetails userDetails) {
         Seller seller = sellerRepository
                 .findByUserEmail(userDetails.getUsername())
                 .orElseThrow(UserIsNotSellerException::new);
@@ -63,7 +63,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ResponseProductDto> getProducts(UserDetails userDetails) {
+    public List<ProductResponse> getProducts(UserDetails userDetails) {
         Seller seller = sellerRepository
                 .findByUserEmail(userDetails.getUsername())
                 .orElseThrow(UserIsNotSellerException::new);
@@ -73,7 +73,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ResponseProductDto getProduct(Long productId, UserDetails userDetails) {
+    public ProductResponse getProduct(Long productId, UserDetails userDetails) {
         Seller seller = sellerRepository
                 .findByUserEmail(userDetails.getUsername())
                 .orElseThrow(UserIsNotSellerException::new);
@@ -86,7 +86,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ResponseProductDto updateProduct(Long productId, CreateProductDto dto, UserDetails userDetails) {
+    public ProductResponse updateProduct(Long productId, CreateProductRequest dto, UserDetails userDetails) {
         Seller seller = sellerRepository
                 .findByUserEmail(userDetails.getUsername())
                 .orElseThrow(UserIsNotSellerException::new);

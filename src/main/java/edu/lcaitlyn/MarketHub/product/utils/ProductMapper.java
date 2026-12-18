@@ -1,6 +1,6 @@
 package edu.lcaitlyn.MarketHub.product.utils;
 
-import edu.lcaitlyn.MarketHub.product.dto.ResponseProductDto;
+import edu.lcaitlyn.MarketHub.product.dto.ProductResponse;
 import edu.lcaitlyn.MarketHub.product.entity.Product;
 import org.springframework.stereotype.Component;
 
@@ -8,8 +8,8 @@ import java.util.List;
 
 @Component
 public class ProductMapper {
-    public ResponseProductDto toDto(Product product) {
-        return new ResponseProductDto(
+    public ProductResponse toDto(Product product) {
+        return new ProductResponse(
                 product.getId(),
                 product.getSeller().getShopName(),
                 product.getCategory().getName(),
@@ -24,7 +24,7 @@ public class ProductMapper {
         );
     }
 
-    public List<ResponseProductDto> toDtoList(List<Product> products) {
+    public List<ProductResponse> toDtoList(List<Product> products) {
         return products.stream()
                 .map(this::toDto)
                 .toList();

@@ -3,7 +3,7 @@ package edu.lcaitlyn.MarketHub.checkout.dto;
 import edu.lcaitlyn.MarketHub.address.dto.AddressResponse;
 import edu.lcaitlyn.MarketHub.enums.CheckoutStatus;
 import edu.lcaitlyn.MarketHub.order.dto.OrderResponse;
-import edu.lcaitlyn.MarketHub.product.dto.ResponseProductDto;
+import edu.lcaitlyn.MarketHub.product.dto.ProductResponse;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

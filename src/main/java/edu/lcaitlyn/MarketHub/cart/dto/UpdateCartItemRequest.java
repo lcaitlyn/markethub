@@ -3,7 +3,7 @@ package edu.lcaitlyn.MarketHub.cart.dto;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record UpdateCartItemDto (
+public record UpdateCartItemRequest (
         @NotNull
         @Positive
         Integer quantity

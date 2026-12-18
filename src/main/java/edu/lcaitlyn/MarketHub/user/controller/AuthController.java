@@ -1,9 +1,9 @@
 package edu.lcaitlyn.MarketHub.user.controller;
 
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
-import edu.lcaitlyn.MarketHub.user.dto.AuthResponseDto;
-import edu.lcaitlyn.MarketHub.user.dto.LoginRequestDto;
-import edu.lcaitlyn.MarketHub.user.dto.RegisterRequestDto;
+import edu.lcaitlyn.MarketHub.user.dto.AuthResponse;
+import edu.lcaitlyn.MarketHub.user.dto.LoginRequest;
+import edu.lcaitlyn.MarketHub.user.dto.RegisterRequest;
 import edu.lcaitlyn.MarketHub.user.service.AuthService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,27 +32,27 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(
-            @RequestBody RegisterRequestDto requestDto
+            @RequestBody RegisterRequest request
     ) {
 
-        AuthResponseDto responseDto = authService.register(requestDto);
+        AuthResponse response = authService.register(request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(responseDto);
+                .body(response);
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @Valid @RequestBody LoginRequestDto loginDto,
+            @Valid @RequestBody LoginRequest request,
             HttpSession httpSession
     ) {
 
-        AuthResponseDto responseDto = authService.login(loginDto, httpSession);
+        AuthResponse response = authService.login(request, httpSession);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(responseDto);
+                .body(response);
     }
 
     @GetMapping("/csrf")
@@ -66,7 +66,7 @@ public class AuthController {
     ) {
 
         return ResponseEntity.ok(
-                new AuthResponseDto(
+                new AuthResponse(
                         userDetails.getId(),
                         userDetails.getEmail(),
                         userDetails.getName()

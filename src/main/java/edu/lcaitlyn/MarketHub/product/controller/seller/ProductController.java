@@ -1,8 +1,8 @@
 package edu.lcaitlyn.MarketHub.product.controller.seller;
 
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
-import edu.lcaitlyn.MarketHub.product.dto.CreateProductDto;
-import edu.lcaitlyn.MarketHub.product.dto.ResponseProductDto;
+import edu.lcaitlyn.MarketHub.product.dto.CreateProductRequest;
+import edu.lcaitlyn.MarketHub.product.dto.ProductResponse;
 import edu.lcaitlyn.MarketHub.product.service.seller.ProductService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -22,10 +22,10 @@ public class ProductController {
 
     @PostMapping("/create")
     public ResponseEntity<?> create(
-            @RequestBody @Valid CreateProductDto dto,
+            @RequestBody @Valid CreateProductRequest dto,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        ResponseProductDto response = productService.create(dto, userDetails);
+        ProductResponse response = productService.create(dto, userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -37,7 +37,7 @@ public class ProductController {
     public ResponseEntity<?> products(
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        List<ResponseProductDto> products = productService.getProducts(userDetails);
+        List<ProductResponse> products = productService.getProducts(userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -46,11 +46,10 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> product(
-//            todo заценить че будет если ничего не будет (id == null)
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        ResponseProductDto response = productService.getProduct(id, userDetails);
+        ProductResponse response = productService.getProduct(id, userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -60,10 +59,10 @@ public class ProductController {
     @PatchMapping("/{id}")
     public ResponseEntity<?> update(
             @PathVariable Long id,
-            @RequestBody @Valid CreateProductDto dto,
+            @RequestBody @Valid CreateProductRequest dto,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        ResponseProductDto response = productService.updateProduct(id, dto, userDetails);
+        ProductResponse response = productService.updateProduct(id, dto, userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.OK)

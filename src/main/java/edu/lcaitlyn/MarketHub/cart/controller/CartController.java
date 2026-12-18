@@ -2,8 +2,8 @@ package edu.lcaitlyn.MarketHub.cart.controller;
 
 import edu.lcaitlyn.MarketHub.cart.dto.CreateCartItemRequest;
 import edu.lcaitlyn.MarketHub.cart.dto.CartItemResponse;
-import edu.lcaitlyn.MarketHub.cart.dto.CartResponseDto;
-import edu.lcaitlyn.MarketHub.cart.dto.UpdateCartItemDto;
+import edu.lcaitlyn.MarketHub.cart.dto.CartResponse;
+import edu.lcaitlyn.MarketHub.cart.dto.UpdateCartItemRequest;
 import edu.lcaitlyn.MarketHub.cart.service.CartService;
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
 import jakarta.validation.Valid;
@@ -24,7 +24,7 @@ public class CartController {
     public ResponseEntity<?> getCart(
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        CartResponseDto cart = cartService.getCart(userDetails);
+        CartResponse cart = cartService.getCart(userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -58,7 +58,7 @@ public class CartController {
     public ResponseEntity<?> updateItemInCart(
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody @Valid UpdateCartItemDto requestDto
+            @RequestBody @Valid UpdateCartItemRequest requestDto
     ) {
         CartItemResponse response = cartService.updateItemInCart(userDetails, id, requestDto);
 

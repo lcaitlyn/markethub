@@ -2,7 +2,7 @@ package edu.lcaitlyn.MarketHub.seller.dto;
 
 import java.time.LocalDateTime;
 
-public record SellerResponseDto(
+public record SellerResponse(
         Long id,
         String name,
         String description,

@@ -39,17 +39,17 @@ class CartDtoValidationTest {
 
     @Test
     void updateDto_shouldAcceptValidQuantity() {
-        assertThat(validator.validate(new UpdateCartItemDto(5))).isEmpty();
+        assertThat(validator.validate(new UpdateCartItemRequest(5))).isEmpty();
     }
 
     @Test
     void updateDto_shouldRejectNonPositiveQuantity() {
-        assertThat(validator.validate(new UpdateCartItemDto(0))).isNotEmpty();
-        assertThat(validator.validate(new UpdateCartItemDto(-1))).isNotEmpty();
+        assertThat(validator.validate(new UpdateCartItemRequest(0))).isNotEmpty();
+        assertThat(validator.validate(new UpdateCartItemRequest(-1))).isNotEmpty();
     }
 
     @Test
     void updateDto_shouldRejectNullQuantity() {
-        assertThat(validator.validate(new UpdateCartItemDto(null))).isNotEmpty();
+        assertThat(validator.validate(new UpdateCartItemRequest(null))).isNotEmpty();
     }
 }

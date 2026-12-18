@@ -3,7 +3,7 @@ package edu.lcaitlyn.MarketHub.user.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-public record LoginRequestDto(
+public record LoginRequest(
 
         @NotBlank
         @Email

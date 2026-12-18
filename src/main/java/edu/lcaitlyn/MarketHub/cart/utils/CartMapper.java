@@ -1,7 +1,7 @@
 package edu.lcaitlyn.MarketHub.cart.utils;
 
 import edu.lcaitlyn.MarketHub.cart.dto.CartItemResponse;
-import edu.lcaitlyn.MarketHub.cart.dto.CartResponseDto;
+import edu.lcaitlyn.MarketHub.cart.dto.CartResponse;
 import edu.lcaitlyn.MarketHub.cart.entity.Cart;
 import edu.lcaitlyn.MarketHub.cart.entity.CartItem;
 import org.springframework.stereotype.Component;
@@ -30,14 +30,14 @@ public class CartMapper {
                 .toList();
     }
 
-    public CartResponseDto toDto(Cart cart, List<CartItem> cartItems) {
+    public CartResponse toDto(Cart cart, List<CartItem> cartItems) {
         List<CartItemResponse> list = toDtoList(cartItems);
 
         BigDecimal totalPrice = list.stream()
                 .map(CartItemResponse::totalPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        return new CartResponseDto(
+        return new CartResponse(
                 cart.getId(),
                 list,
                 totalPrice

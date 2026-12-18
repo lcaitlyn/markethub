@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.NonNull;
 
-public record RegisterRequestDto(
+public record RegisterRequest(
         @NotBlank
         @Email
         String email,

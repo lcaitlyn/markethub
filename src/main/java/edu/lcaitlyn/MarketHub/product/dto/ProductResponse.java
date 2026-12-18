@@ -7,7 +7,7 @@ import edu.lcaitlyn.MarketHub.seller.entity.Seller;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record ResponseProductDto(
+public record ProductResponse(
         Long id,
         String shopName,
         String categoryName,

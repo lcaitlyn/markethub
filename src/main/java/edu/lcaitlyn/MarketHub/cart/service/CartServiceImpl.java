@@ -2,8 +2,8 @@ package edu.lcaitlyn.MarketHub.cart.service;
 
 import edu.lcaitlyn.MarketHub.cart.dto.CreateCartItemRequest;
 import edu.lcaitlyn.MarketHub.cart.dto.CartItemResponse;
-import edu.lcaitlyn.MarketHub.cart.dto.CartResponseDto;
-import edu.lcaitlyn.MarketHub.cart.dto.UpdateCartItemDto;
+import edu.lcaitlyn.MarketHub.cart.dto.CartResponse;
+import edu.lcaitlyn.MarketHub.cart.dto.UpdateCartItemRequest;
 import edu.lcaitlyn.MarketHub.cart.entity.Cart;
 import edu.lcaitlyn.MarketHub.cart.entity.CartItem;
 import edu.lcaitlyn.MarketHub.cart.exception.CartItemNotFoundException;
@@ -44,7 +44,7 @@ public class CartServiceImpl implements CartService {
 
     @Transactional
     @Override
-    public CartResponseDto getCart(CustomUserDetails userDetails) {
+    public CartResponse getCart(CustomUserDetails userDetails) {
         Long userId = userDetails.getId();
 
         Cart cart = getOrCreateCart(userId);
@@ -110,7 +110,7 @@ public class CartServiceImpl implements CartService {
 
     @Transactional
     @Override
-    public CartItemResponse updateItemInCart(CustomUserDetails userDetails, Long cartItemId, UpdateCartItemDto request) {
+    public CartItemResponse updateItemInCart(CustomUserDetails userDetails, Long cartItemId, UpdateCartItemRequest request) {
         Long userId = userDetails.getId();
 
         Cart cart = cartRepository

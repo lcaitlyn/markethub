@@ -1,9 +1,9 @@
 package edu.lcaitlyn.MarketHub.seller.controller;
 
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
-import edu.lcaitlyn.MarketHub.seller.dto.CreateSellerDto;
-import edu.lcaitlyn.MarketHub.seller.dto.SellerResponseDto;
-import edu.lcaitlyn.MarketHub.seller.dto.UpdateSellerDto;
+import edu.lcaitlyn.MarketHub.seller.dto.CreateSellerRequest;
+import edu.lcaitlyn.MarketHub.seller.dto.SellerResponse;
+import edu.lcaitlyn.MarketHub.seller.dto.UpdateSellerRequest;
 import edu.lcaitlyn.MarketHub.seller.service.SellerService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -22,12 +22,12 @@ public class SellerController {
 
     @PostMapping("/create")
     public ResponseEntity<?> createSeller(
-            @RequestBody @Valid CreateSellerDto dto,
+            @RequestBody @Valid CreateSellerRequest dto,
             @AuthenticationPrincipal CustomUserDetails userDetails
             ) {
 
 
-        SellerResponseDto reponse = sellerService.create(dto, userDetails);
+        SellerResponse reponse = sellerService.create(dto, userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -38,7 +38,7 @@ public class SellerController {
     public ResponseEntity<?> getProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        SellerResponseDto profile = sellerService.getProfile(userDetails);
+        SellerResponse profile = sellerService.getProfile(userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -47,10 +47,10 @@ public class SellerController {
 
     @PatchMapping("/profile")
     public ResponseEntity<?> updateProfile(
-            @RequestBody @Valid UpdateSellerDto dto,
+            @RequestBody @Valid UpdateSellerRequest dto,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        SellerResponseDto profile = sellerService.updateProfile(dto, userDetails);
+        SellerResponse profile = sellerService.updateProfile(dto, userDetails);
 
         return ResponseEntity
                 .status(HttpStatus.OK)

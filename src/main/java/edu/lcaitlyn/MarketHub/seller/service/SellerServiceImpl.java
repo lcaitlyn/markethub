@@ -1,8 +1,8 @@
 package edu.lcaitlyn.MarketHub.seller.service;
 
-import edu.lcaitlyn.MarketHub.seller.dto.CreateSellerDto;
-import edu.lcaitlyn.MarketHub.seller.dto.SellerResponseDto;
-import edu.lcaitlyn.MarketHub.seller.dto.UpdateSellerDto;
+import edu.lcaitlyn.MarketHub.seller.dto.CreateSellerRequest;
+import edu.lcaitlyn.MarketHub.seller.dto.SellerResponse;
+import edu.lcaitlyn.MarketHub.seller.dto.UpdateSellerRequest;
 import edu.lcaitlyn.MarketHub.seller.entity.Seller;
 import edu.lcaitlyn.MarketHub.seller.exceptions.UserIsNotSellerException;
 import edu.lcaitlyn.MarketHub.seller.exceptions.UserIsAlreadyASellerException;
@@ -27,7 +27,7 @@ public class SellerServiceImpl implements SellerService {
 
     @Transactional
     @Override
-    public SellerResponseDto create(CreateSellerDto dto, UserDetails userDetails) {
+    public SellerResponse create(CreateSellerRequest dto, UserDetails userDetails) {
         if (sellerRepository.existsByUser_Email(userDetails.getUsername())) {
             throw new UserIsAlreadyASellerException();
         }
@@ -44,7 +44,7 @@ public class SellerServiceImpl implements SellerService {
 
         seller = sellerRepository.save(seller);
 
-        return new SellerResponseDto(
+        return new SellerResponse(
                 seller.getId(),
                 seller.getShopName(),
                 seller.getDescription(),
@@ -53,12 +53,12 @@ public class SellerServiceImpl implements SellerService {
     }
 
     @Override
-    public SellerResponseDto getProfile(UserDetails userDetails) {
+    public SellerResponse getProfile(UserDetails userDetails) {
         Seller seller = sellerRepository
                 .findByUserEmail(userDetails.getUsername())
                 .orElseThrow(UserIsNotSellerException::new);
 
-        return new SellerResponseDto(
+        return new SellerResponse(
                 seller.getId(),
                 seller.getShopName(),
                 seller.getDescription(),
@@ -67,7 +67,7 @@ public class SellerServiceImpl implements SellerService {
     }
 
     @Override
-    public SellerResponseDto updateProfile(UpdateSellerDto dto, UserDetails userDetails) {
+    public SellerResponse updateProfile(UpdateSellerRequest dto, UserDetails userDetails) {
         Seller seller = sellerRepository
                 .findByUserEmail(userDetails.getUsername())
                 .orElseThrow(UserIsNotSellerException::new);
@@ -77,7 +77,7 @@ public class SellerServiceImpl implements SellerService {
 
         seller = sellerRepository.save(seller);
 
-        return new SellerResponseDto(
+        return new SellerResponse(
                 seller.getId(),
                 seller.getShopName(),
                 seller.getDescription(),
