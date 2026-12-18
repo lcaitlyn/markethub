@@ -11,7 +11,7 @@ public class CheckoutExpirationScheduler {
 
     private final CheckoutExpirationService expirationService;
 
-    @Scheduled(fixedDelay = 60_000)
+    @Scheduled(fixedDelayString = "${checkout.expiration.poll-interval-ms:60000}")
     public void expireOverdueCheckouts() {
         expirationService.expireOverdueCheckouts();
     }

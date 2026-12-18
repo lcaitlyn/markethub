@@ -9,6 +9,7 @@ import edu.lcaitlyn.MarketHub.cart.exception.CartNotFoundException;
 import edu.lcaitlyn.MarketHub.cart.repository.CartItemRepository;
 import edu.lcaitlyn.MarketHub.cart.repository.CartRepository;
 import edu.lcaitlyn.MarketHub.cart.service.CartService;
+import edu.lcaitlyn.MarketHub.checkout.config.CheckoutProperties;
 import edu.lcaitlyn.MarketHub.checkout.dto.CheckoutRequest;
 import edu.lcaitlyn.MarketHub.checkout.dto.CheckoutResponse;
 import edu.lcaitlyn.MarketHub.checkout.entity.Checkout;
@@ -62,6 +63,8 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final CartService cartService;
 
     private final CheckoutCompensationService compensationService;
+
+    private final CheckoutProperties checkoutProperties;
 
     @Transactional
     @Override
@@ -155,7 +158,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         items.forEach(this::reserveItem);
 
-        Checkout checkout = Checkout.create(user, address, idempotencyKey, totalAmount);
+        Checkout checkout = Checkout.create(user, address, idempotencyKey, totalAmount, checkoutProperties.getExpirationMinutes());
         Checkout savedCheckout = checkoutRepository.save(checkout);
 
         List<OrderResponse> orders = orderService.createOrders(savedCheckout, groupBySeller(items));

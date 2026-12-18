@@ -52,10 +52,7 @@ public class Checkout {
     @Column(nullable = false)
     private LocalDateTime expiresAt;
 
-//    todo магическое число вынести в настройки? мб где-нибудь еще такое же есть
-    private static final long EXPIRATION_MINUTES = 15;
-
-    public static Checkout create(User user, Address address, String idempotencyKey, BigDecimal totalAmount) {
+    public static Checkout create(User user, Address address, String idempotencyKey, BigDecimal totalAmount, long expirationMinutes) {
         Checkout checkout = new Checkout();
         checkout.setUser(user);
         checkout.setAddress(address);
@@ -65,7 +62,7 @@ public class Checkout {
         LocalDateTime now = LocalDateTime.now();
         checkout.setCreatedAt(now);
         checkout.setUpdatedAt(now);
-        checkout.setExpiresAt(now.plusMinutes(EXPIRATION_MINUTES));
+        checkout.setExpiresAt(now.plusMinutes(expirationMinutes));
         return checkout;
     }
 }

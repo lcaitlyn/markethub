@@ -9,6 +9,7 @@ import edu.lcaitlyn.MarketHub.cart.exception.CartNotFoundException;
 import edu.lcaitlyn.MarketHub.cart.repository.CartItemRepository;
 import edu.lcaitlyn.MarketHub.cart.repository.CartRepository;
 import edu.lcaitlyn.MarketHub.cart.service.CartService;
+import edu.lcaitlyn.MarketHub.checkout.config.CheckoutProperties;
 import edu.lcaitlyn.MarketHub.checkout.dto.CheckoutRequest;
 import edu.lcaitlyn.MarketHub.checkout.dto.CheckoutResponse;
 import edu.lcaitlyn.MarketHub.checkout.entity.Checkout;
@@ -21,6 +22,7 @@ import edu.lcaitlyn.MarketHub.checkout.repository.CheckoutRepository;
 import edu.lcaitlyn.MarketHub.checkout.utils.CheckoutMapper;
 import edu.lcaitlyn.MarketHub.common.auth.CustomUserDetails;
 import edu.lcaitlyn.MarketHub.enums.CheckoutStatus;
+import edu.lcaitlyn.MarketHub.enums.OrderStatus;
 import edu.lcaitlyn.MarketHub.order.dto.OrderResponse;
 import edu.lcaitlyn.MarketHub.order.service.OrderService;
 import edu.lcaitlyn.MarketHub.product.entity.Product;
@@ -99,7 +101,7 @@ class CheckoutServiceImplTest {
         checkoutService = new CheckoutServiceImpl(
                 checkoutRepository, cartRepository, cartItemRepository, productRepository,
                 orderService, userRepository, addressRepository, checkoutMapper,
-                cartService, compensationService);
+                cartService, compensationService, new CheckoutProperties());
 
         user = new User();
         user.setId(USER_ID);
@@ -265,6 +267,29 @@ class CheckoutServiceImplTest {
 
         assertThatThrownBy(() -> checkoutService.getCheckout(CHECKOUT_ID, userDetails))
                 .isInstanceOf(CheckoutNotFound.class);
+    }
+
+    @Test
+    void getCheckouts_shouldGroupOrdersByCheckoutId() {
+        Checkout first = checkout(USER_ID, CheckoutStatus.PENDING_PAYMENT);
+        Checkout second = checkout(USER_ID, CheckoutStatus.PAID);
+        second.setId(6L);
+
+        List<Checkout> checkouts = List.of(first, second);
+        List<OrderResponse> orders = List.of(
+                new OrderResponse(8L, 5L, 1L, List.of(), OrderStatus.PENDING_PAYMENT, BigDecimal.TEN, null, null),
+                new OrderResponse(9L, 5L, 2L, List.of(), OrderStatus.PENDING_PAYMENT, BigDecimal.ONE, null, null),
+                new OrderResponse(3L, 6L, 1L, List.of(), OrderStatus.PAID, BigDecimal.ONE, null, null)
+        );
+
+        when(checkoutRepository.findAllByUserOrderByCreatedAtDesc(user)).thenReturn(checkouts);
+        when(orderService.getOrdersByCheckouts(checkouts)).thenReturn(orders);
+
+        List<CheckoutResponse> result = checkoutService.getCheckouts(userDetails);
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).orders()).extracting(OrderResponse::id).containsExactly(8L, 9L);
+        assertThat(result.get(1).orders()).extracting(OrderResponse::id).containsExactly(3L);
     }
 
     @Test
