@@ -83,7 +83,7 @@ public class AddressServiceImpl implements AddressService {
         User user = userRepository.getReferenceById(userDetails.getId());
 
         Address address = addressRepository
-                .findById(addressId)
+                .findByIdAndUser(addressId, user)
                 .orElseThrow(() -> new AddressNotFound(addressId));
 
         addressRepository.delete(address);

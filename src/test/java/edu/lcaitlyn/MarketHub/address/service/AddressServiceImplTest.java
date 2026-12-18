@@ -139,7 +139,7 @@ class AddressServiceImplTest {
 
     @Test
     void delete_shouldThrowAddressNotFound_whenAddressDoesNotExist() {
-        when(addressRepository.findById(99L)).thenReturn(Optional.empty());
+        when(addressRepository.findByIdAndUser(99L, user)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> addressService.delete(99L, userDetails))
                 .isInstanceOf(AddressNotFound.class)
@@ -152,7 +152,7 @@ class AddressServiceImplTest {
     void delete_shouldPromoteNewestAddress_whenDeletedAddressWasDefault() {
         Address deleted = buildAddress(5L, true, LocalDateTime.now().minusDays(3));
         Address newest = buildAddress(7L, false, LocalDateTime.now().minusDays(1));
-        when(addressRepository.findById(5L)).thenReturn(Optional.of(deleted));
+        when(addressRepository.findByIdAndUser(5L, user)).thenReturn(Optional.of(deleted));
         when(addressRepository.findFirstByUserOrderByCreatedAtDesc(user)).thenReturn(Optional.of(newest));
 
         addressService.delete(5L, userDetails);
@@ -165,7 +165,7 @@ class AddressServiceImplTest {
     @Test
     void delete_shouldKeepCurrentDefault_whenDeletedAddressWasNotDefault() {
         Address deleted = buildAddress(5L, false, LocalDateTime.now().minusDays(3));
-        when(addressRepository.findById(5L)).thenReturn(Optional.of(deleted));
+        when(addressRepository.findByIdAndUser(5L, user)).thenReturn(Optional.of(deleted));
 
         addressService.delete(5L, userDetails);
 
@@ -177,7 +177,7 @@ class AddressServiceImplTest {
     @Test
     void delete_shouldDoNothingElse_whenNoAddressesLeft() {
         Address deleted = buildAddress(5L, true, LocalDateTime.now().minusDays(3));
-        when(addressRepository.findById(5L)).thenReturn(Optional.of(deleted));
+        when(addressRepository.findByIdAndUser(5L, user)).thenReturn(Optional.of(deleted));
         when(addressRepository.findFirstByUserOrderByCreatedAtDesc(user)).thenReturn(Optional.empty());
 
         addressService.delete(5L, userDetails);
