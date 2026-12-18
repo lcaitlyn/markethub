@@ -1,7 +1,7 @@
 package edu.lcaitlyn.MarketHub.cart.exception;
 
 public class CartLimitExceededException extends RuntimeException {
-    public CartLimitExceededException( ) {
-
+    public CartLimitExceededException() {
+        super("Cart item limit exceeded");
     }
 }

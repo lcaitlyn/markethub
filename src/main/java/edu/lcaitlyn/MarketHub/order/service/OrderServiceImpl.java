@@ -7,6 +7,7 @@ import edu.lcaitlyn.MarketHub.enums.OrderStatus;
 import edu.lcaitlyn.MarketHub.order.dto.OrderResponse;
 import edu.lcaitlyn.MarketHub.order.entity.Order;
 import edu.lcaitlyn.MarketHub.order.entity.OrderItem;
+import edu.lcaitlyn.MarketHub.order.exception.InvalidOrderStatusTransitionException;
 import edu.lcaitlyn.MarketHub.order.exception.OrderNotFound;
 import edu.lcaitlyn.MarketHub.order.repository.OrderItemRepository;
 import edu.lcaitlyn.MarketHub.order.repository.OrderRepository;
@@ -137,8 +138,9 @@ public class OrderServiceImpl implements OrderService {
                 .findByIdAndSeller(orderId, seller)
                 .orElseThrow(() -> new OrderNotFound(orderId));
 
-        if (order.getOrderStatus() == OrderStatus.CANCELLED) {
-            throw new IllegalArgumentException("You can't update CANCELLED orders");
+        OrderStatus currentStatus = order.getOrderStatus();
+        if (currentStatus != orderStatus && !currentStatus.canTransitionTo(orderStatus)) {
+            throw new InvalidOrderStatusTransitionException(currentStatus, orderStatus);
         }
 
         order.setOrderStatus(orderStatus);

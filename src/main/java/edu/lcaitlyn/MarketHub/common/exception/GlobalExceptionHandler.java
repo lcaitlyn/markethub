@@ -2,6 +2,7 @@ package edu.lcaitlyn.MarketHub.common.exception;
 
 import edu.lcaitlyn.MarketHub.address.exception.AddressNotFound;
 import edu.lcaitlyn.MarketHub.cart.exception.CartItemNotFoundException;
+import edu.lcaitlyn.MarketHub.cart.exception.CartLimitExceededException;
 import edu.lcaitlyn.MarketHub.cart.exception.CartNotFoundException;
 import edu.lcaitlyn.MarketHub.category.exception.CategoryNotFound;
 import edu.lcaitlyn.MarketHub.checkout.exception.CheckoutExpiredException;
@@ -10,17 +11,22 @@ import edu.lcaitlyn.MarketHub.checkout.exception.CheckoutNotFound;
 import edu.lcaitlyn.MarketHub.checkout.exception.EmptyCartException;
 import edu.lcaitlyn.MarketHub.checkout.exception.IdempotencyKeyConflictException;
 import edu.lcaitlyn.MarketHub.checkout.exception.OutOfStockException;
+import edu.lcaitlyn.MarketHub.order.exception.InvalidOrderStatusTransitionException;
 import edu.lcaitlyn.MarketHub.order.exception.OrderNotFound;
 import edu.lcaitlyn.MarketHub.product.exception.InsufficientStockException;
 import edu.lcaitlyn.MarketHub.product.exception.ProductNotFoundException;
 import edu.lcaitlyn.MarketHub.seller.exceptions.UserIsAlreadyASellerException;
 import edu.lcaitlyn.MarketHub.seller.exceptions.UserIsNotSellerException;
 import edu.lcaitlyn.MarketHub.user.exceptions.UserNotFoundException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -142,5 +148,29 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body("Duplicate request, please retry");
+    }
+
+    @ExceptionHandler(InvalidOrderStatusTransitionException.class)
+    public ResponseEntity<?> handleInvalidOrderStatusTransitionException(InvalidOrderStatusTransitionException e) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(e.getMessage());
+    }
+
+    @ExceptionHandler(CartLimitExceededException.class)
+    public ResponseEntity<?> handleCartLimitExceededException(CartLimitExceededException e) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(e.getMessage());
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<?> handleConstraintViolationException(ConstraintViolationException e) {
+        String message = e.getConstraintViolations().stream()
+                .map(ConstraintViolation::getMessage)
+                .collect(Collectors.joining("; "));
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(message);
     }
 }
